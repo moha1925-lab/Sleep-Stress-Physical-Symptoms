@@ -1,0 +1,76 @@
+---
+title: Sleep Difficulites, Perceived Stress, and Physical Symptoms among emerging
+  adults
+author: "Eman Mohamed"
+date: "2026-12-7"
+output:
+  html_document: default
+  pdf_document: default
+---
+Research Questions
+
+1. How is perceived stress associated with sleep difficulties among emerging adults?
+2. Are sleep difficulties associated with physical symptoms, specifically feeling tired or having low energy, among emerging adults?
+3. How is perceived stress associated with physical symptoms, specifically feeling tired or having low energy, among emerging adults?
+
+Hypotheses
+
+1. Emerging adults who report higher perceived stress will also report greater sleep difficulties.
+2. Emerging adults who report greater sleep difficulties will also report greater tiredness or low energy.
+3. Emerging adults who report higher perceived stress will also report greater tiredness or low energy.
+
+```{r}
+library(ggplot2)
+library(readxl)
+```
+
+```{r}
+EAMMi2_Data1_2 <- read_excel("~/Downloads/EAMMi2-Data1.2.xlsx")
+```
+
+```{r}
+study_data <- EAMMi2_Data1_2[, c( "physSx_13","physSx_12", "stress_1", "stress_2", "stress_3", "stress_4","stress_5", "stress_6","stress_7","stress_8", "stress_9", "stress_10")]
+```
+```{r}
+study_data_scored <- study_data
+
+study_data_scored$stress_4 <- 6-study_data_scored$stress_4
+study_data_scored$stress_5 <- 6 - study_data_scored$stress_5
+study_data_scored$stress_7 <- 6 - study_data_scored$stress_7
+study_data_scored$stress_8 <- 6 - study_data_scored$stress_8
+```
+```{r}
+study_data_scored$stress_total<-rowSums(study_data_scored[, paste0("stress_",1:10)],na.rm = FALSE)
+
+summary(study_data_scored)
+
+```
+Research Question 1:How is perceived stress associated with sleep difficulties among emerging adults?
+```{r}
+cor.test(study_data_scored$stress_total,study_data_scored$physSx_13,method = "spearman", use = "complete.obs")
+```
+Results: There was apositive correlation between perceived stress and difficulty sleeping (rho = 0.330, p < .001). Participants with higher levels of perceived stress also reported more difficulty sleeping. This relationship was statistically significant.
+
+Resaerch Question 2: Are sleep difficulties associated with physical symptoms, specifically feeling tired or having low energy, among emerging adults?
+```{r}
+sleep_tired_table <- xtabs(~ physSx_13 + physSx_12, data = study_data_scored)
+
+sleep_tired_table
+
+chisq.test(sleep_tired_table)
+```
+Results: There was a  significant relationship between difficulty sleeping and feeling tired (X2 = 599.26, df = 4, p < .001). Participants that indicated they had difficulty sleeping also indicated they felt tired or had low energy.
+
+Bar graph:
+```{r}
+ggplot(subset(study_data_scored, !is.na(physSx_13) & !is.na(physSx_12)),aes(x = factor(physSx_13), fill = factor(physSx_12))) +geom_bar(position = "dodge") +scale_fill_manual(values = c("red", "purple", "blue"),name = "Feeling Tired or Low Energy") +theme(legend.position = "top") +ggtitle("Trouble Sleeping and Feeling Tired") +xlab("Trouble Sleeping") +ylab("Number of Participants")
+```
+Research Question 3:How is perceived stress associated with physical symptoms, specifically feeling tired or having low energy, among emerging adults?
+```{r}
+ggplot(study_data_scored, aes(x = stress_total, y = physSx_12)) +geom_point() +labs(title = "Perceived Stress and Feeling Tired",x = "Total Perceived Stress Score",y = "Feeling Tired or Having Low Energy") +theme_minimal()
+```
+```{r}
+cor.test(study_data_scored$stress_total,study_data_scored$physSx_12, method = "spearman")
+```
+A Spearman correlation was performed to assess the relationship between participants perceived level of stress and feeling tired. There was a positive correlation between the two (rho = 0.385, p < .001). Higher levels of perceived stress in participants were associated with greater reports of feeling tired.
+```
